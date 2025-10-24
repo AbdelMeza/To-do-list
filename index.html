@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>Document</title>
+</head>
+<style>
+    body {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-color: #c4c4c4;
+    }
+
+    @font-face {
+        font-family: 'my font';
+        src: url('../toDoList/font/text-font.otf');
+    }
+
+    * {
+        font-family: 'my font';
+    }
+
+    .todolist {
+        background-color: #ebebeb;
+        min-width: 700px;
+        border-radius: 8px;
+        overflow: hidden;
+        overflow-y: scroll;
+        
+        >.upper-content {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+
+            >input {
+                width: 100%;
+                padding: 0 20px;
+                height: 50px;
+                border: none;
+                outline: none;
+                background: #ebebeb;
+                border-radius: 4px 0 0 4px;
+                font-size: 16px;
+            }
+
+            >.add-btn {
+                height: 100%;
+                background: #7d7dfa;
+                font-size: 16px;
+                color: white;
+                border: none;
+                outline: none;
+                width: 150px;
+                height: 50px;
+                border-radius: 0 4px 4px 0;
+                cursor: pointer;
+            }
+        }
+
+        >.lower-content {
+            max-height: calc(80px * 6);
+
+            >.task-message {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 50px 0;
+
+                >span {
+                    opacity: 0.3;
+                }
+            }
+
+            >.task {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+                height: 80px;
+                padding: 0 20px;
+                transition: 0.1s ease-in-out;
+                user-select: none;
+
+                >.input-modifier {
+                    background: none;
+                    outline: none;
+                    border: none;
+                    padding: 20px 0;
+                    width: 100%;
+                    font-size: 16px;
+                }
+
+                .side-content {
+                    display: flex;
+                    gap: 5px;
+
+                    >button {
+                        background: rgba(0, 0, 0, 0.1);
+                        width: 35px;
+                        aspect-ratio: 1;
+                        border-radius: 4px;
+                        border: none;
+                        font-size: 12px;
+                        cursor: pointer;
+
+                        &.modifier {
+                            display: none;
+                        }
+                    }
+                }
+
+                &.checked {
+                    background: rgba(248, 64, 64, 0.05);
+
+                    >.task-title .title{
+                        text-decoration: line-through;
+                        text-decoration-color: rgb(248, 64, 64);
+                    }
+                }
+
+            }
+        }
+        &::-webkit-scrollbar{
+            display: none;
+        }
+    }
+</style>
+
+<body>
+    <div class="todolist">
+        <div class="upper-content">
+            <input type="text" placeholder="Add a task to the list" class="addTaskINput">
+            <button class="add-btn" onclick="addTask(input.value)">Add task</button>
+        </div>
+        <div class="lower-content">
+            <div class="task-message">
+                <span class="error-message">There is no task yet </span>
+            </div>
+            <template class="task-template">
+                <div class="task">
+                    <span class="task-title" onclick="checkTask(this.parentElement)" style="padding: 20px 0; cursor: pointer;"></span>
+                    <div class="side-content">
+                        <button class="confirm-btn modifier" onclick="confirmChange(this.parentElement.parentElement)">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                        <button class="cancel-btn modifier" onclick="cancelChange(this.parentElement.parentElement)">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <button class="modify-btn" onclick="modify(this.parentElement.parentElement)">
+                            <i class="fa-solid fa-pencil"></i>
+                        </button>
+                        <button class="remove-btn" onclick="removeTask(this.parentElement.parentElement)">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+            </template>
+        </div>
+    </div>
+</body>
+<script>
+    let input = document.querySelector('input[type="text"]')
+    let taskContainer = document.querySelector('.todolist .lower-content')
+    let taskTemplate = document.querySelector('.task-template').content
+    
+    const verifyIfEmpty = setInterval(() => {
+        if (!taskContainer.querySelector('.task')) {
+            document.querySelector('.task-message').style.display = 'flex'
+        } else {
+            document.querySelector('.task-message').style.display = 'none'
+        }
+    }, 10);
+
+    function addTask(taskTitle) {
+        let taskTitleContainer = taskTemplate.querySelector('.task-title')
+        taskTitleContainer.innerHTML = `<span class="title">${taskTitle}</span>`
+
+        if (input.value !== '') {
+            input.value = ''
+            input.focus()
+            taskContainer.appendChild(taskTemplate.cloneNode(true))
+        }
+    }
+
+    function checkTask(element) {
+        element.classList.toggle('checked')
+    }
+
+    function removeTask(element) {
+        element.remove()
+    }
+
+    function modify(element) {
+        var taskTitle = element.querySelector('.task-title')
+        let inputModifier = document.createElement('input').cloneNode()
+        inputModifier.classList.add('input-modifier')
+
+        taskTitle.style.display = 'none'
+        element.querySelectorAll('.task .side-content button').forEach(element => {
+            if (element.classList.contains('modifier')) {
+                element.style.display = 'block'
+            } else {
+                element.style.display = 'none'
+            }
+        })
+
+        if(element.classList.contains('checked')){
+            element.classList.remove('checked')
+        }
+
+        element.prepend(inputModifier)
+        if(taskTitle.childNodes[1]){
+            taskTitle.childNodes[1].remove()
+        }
+
+        inputModifier.value = taskTitle.textContent
+        inputModifier.focus()
+    }
+
+    function confirmChange(element) {
+        let taskTitle = element.querySelector('.task-title')
+        let inputModifier = element.querySelector('.input-modifier')
+
+        if (inputModifier.value !== '') {
+            taskTitle.innerHTML = `<span class="title">${inputModifier.value}</span> <span style="opacity: 0.5; font-size: 12px; margin-left: 5px;" class="modified-text">(modified)</span>`
+        }
+
+        taskTitle.style.display = 'block'
+        inputModifier.remove()
+
+        taskContainer.querySelectorAll('.task .side-content button').forEach(element => {
+            if (element.classList.contains('modifier')) {
+                element.style.display = 'none'
+            } else {
+                element.style.display = 'block'
+            }
+        })
+    }
+
+    function cancelChange(element) {
+        let taskTitle = element.querySelector('.task-title')
+        let inputModifier = element.querySelector('.input-modifier')
+
+        taskTitle.style.display = 'block'
+        inputModifier.remove()
+
+        taskContainer.querySelectorAll('.task .side-content button').forEach(element => {
+            if (element.classList.contains('modifier')) {
+                element.style.display = 'none'
+            } else {
+                element.style.display = 'block'
+            }
+        })
+    }
+
+    document.addEventListener("keydown", function (event) {
+        if (event.keyCode === 13) {
+            addTask(document.querySelector('.addTaskINput').value)
+
+            document.querySelectorAll('.task').forEach(element => {
+                if (element.querySelector('.input-modifier')) {
+                    confirmChange(element)
+                }
+            })
+        }
+
+        if (event.keyCode === 77) {
+            addTask(document.querySelector('.addTaskINput').value)
+
+            document.querySelectorAll('.task').forEach(element => {
+                if (element.querySelector('.input-modifier')) {
+                    confirmChange(element)
+                }
+            })
+        }
+    });
+</script>
+
+</html>
